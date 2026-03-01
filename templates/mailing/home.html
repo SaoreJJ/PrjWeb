@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">Добро пожаловать в сервис рассылок</h1>
+        
+        {% if user.is_authenticated %}
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-white bg-primary">
+                        <div class="card-body">
+                            <h5 class="card-title">Всего рассылок</h5>
+                            <p class="card-text display-4">{{ total_mailings }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-success">
+                        <div class="card-body">
+                            <h5 class="card-title">Активных рассылок</h5>
+                            <p class="card-text display-4">{{ active_mailings }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-info">
+                        <div class="card-body">
+                            <h5 class="card-title">Всего клиентов</h5>
+                            <p class="card-text display-4">{{ total_clients }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <h2>Последние рассылки</h2>
+            <div class="row">
+                {% for mailing in recent_mailings %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ mailing.message.subject }}</h5>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        Начало: {{ mailing.start_time|date:"d.m.Y H:i" }}<br>
+                                        Окончание: {{ mailing.end_time|date:"d.m.Y H:i" }}
+                                    </small>
+                                </p>
+                                <span class="badge {% if mailing.get_status == 'started' %}bg-success{% elif mailing.get_status == 'created' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                    {{ mailing.get_status }}
+                                </span>
+                                <a href="{% url 'mailing:mailing_detail' mailing.pk %}" class="btn btn-sm btn-outline-primary float-end">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <p>У вас пока нет рассылок. <a href="{% url 'mailing:mailing_create' %}">Создайте первую!</a></p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="jumbotron">
+                <p class="lead">Для работы с сервисом необходимо войти в систему или зарегистрироваться.</p>
+                <hr class="my-4">
+                <div class="d-flex gap-2">
+                    <a class="btn btn-primary btn-lg" href="{% url 'users:login' %}" role="button">Войти</a>
+                    <a class="btn btn-success btn-lg" href="{% url 'users:register' %}" role="button">Регистрация</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
