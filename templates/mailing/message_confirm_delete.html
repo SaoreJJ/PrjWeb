@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Удаление сообщения{% endblock %}
+{% block title %}Удаление рассылки{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -10,13 +10,13 @@
                 <h3 class="text-center">Подтверждение удаления</h3>
             </div>
             <div class="card-body">
-                <p class="lead">Вы уверены, что хотите удалить сообщение "{{ object.subject }}"?</p>
+                <p class="lead">Вы уверены, что хотите удалить рассылку "{{ object.message.subject }}"?</p>
                 <p class="text-danger">Это действие нельзя отменить!</p>
-                
+
                 <form method="post">
                     {% csrf_token %}
                     <div class="d-flex justify-content-between">
-                        <a href="{% url 'mailing:message_list' %}" class="btn btn-secondary">Отмена</a>
+                        <a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">Отмена</a>
                         <button type="submit" class="btn btn-danger">Удалить</button>
                     </div>
                 </form>
