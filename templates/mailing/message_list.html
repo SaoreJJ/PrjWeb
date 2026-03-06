@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Сообщения{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Мои сообщения</h1>
+    <a href="{% url 'mailing:message_create' %}" class="btn btn-primary">Создать сообщение</a>
+</div>
+
+<div class="row">
+    {% for message in messages %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ message.subject }}</h5>
+                    <p class="card-text">{{ message.body|truncatechars:100 }}</p>
+                    <p class="card-text">
+                        <small class="text-muted">Создано: {{ message.owner.email }}</small>
+                    </p>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'mailing:message_detail' message.pk %}" class="btn btn-sm btn-info">Просмотр</a>
+                        {% if message.owner == user %}
+                            <a href="{% url 'mailing:message_edit' message.pk %}" class="btn btn-sm btn-warning">Редактировать</a>
+                            <a href="{% url 'mailing:message_delete' message.pk %}" class="btn btn-sm btn-danger">Удалить</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                У вас пока нет сообщений. <a href="{% url 'mailing:message_create' %}">Создайте первое!</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

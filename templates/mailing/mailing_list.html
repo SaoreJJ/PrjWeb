@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылки{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Рассылки</h1>
+    <a href="{% url 'mailing:mailing_create' %}" class="btn btn-primary">Создать рассылку</a>
+</div>
+
+<div class="row">
+    {% for mailing in mailings %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ mailing.message.subject }}</h5>
+                    <p class="card-text">
+                        <strong>Период:</strong> {{ mailing.start_time|date:"d.m.Y H:i" }} - {{ mailing.end_time|date:"d.m.Y H:i" }}<br>
+                        <strong>Получателей:</strong> {{ mailing.recipients.count }}<br>
+                        <strong>Статус:</strong> 
+                        <span class="badge {% if mailing.current_status == 'started' %}bg-success{% elif mailing.current_status == 'created' %}bg-warning{% else %}bg-secondary{% endif %}">
+                            {{ mailing.get_status_display }}
+                        </span>
+                        {% if not mailing.is_active %}
+                            <span class="badge bg-danger">Отключена</span>
+                        {% endif %}
+                    </p>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'mailing:mailing_detail' mailing.pk %}" class="btn btn-sm btn-info">Подробнее</a>
+                        {% if mailing.owner == user or user.is_superuser %}
+                            <a href="{% url 'mailing:mailing_edit' mailing.pk %}" class="btn btn-sm btn-warning">Редактировать</a>
+                            <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-sm btn-danger">Удалить</a>
+                        {% endif %}
+                        {% if perms.mailing.can_disable_mailings %}
+                            <form method="post" action="{% url 'mailing:mailing_toggle' mailing.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if mailing.is_active %}btn-secondary{% else %}btn-success{% endif %}">
+                                    {% if mailing.is_active %}Отключить{% else %}Включить{% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <p>Рассылок пока нет. <a href="{% url 'mailing:mailing_create' %}">Создайте первую!</a></p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

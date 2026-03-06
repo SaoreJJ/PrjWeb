@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Клиенты{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Клиенты</h1>
+    <a href="{% url 'mailing:client_create' %}" class="btn btn-primary">Добавить клиента</a>
+</div>
+
+<div class="row">
+    {% for client in clients %}
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ client.full_name }}</h5>
+                    <p class="card-text">
+                        <strong>Email:</strong> {{ client.email }}<br>
+                        {% if client.comment %}
+                            <strong>Комментарий:</strong> {{ client.comment|truncatechars:50 }}
+                        {% endif %}
+                    </p>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'mailing:client_detail' client.pk %}" class="btn btn-sm btn-info">Просмотр</a>
+                        {% if client.owner == user or user.is_superuser %}
+                            <a href="{% url 'mailing:client_edit' client.pk %}" class="btn btn-sm btn-warning">Редактировать</a>
+                            <a href="{% url 'mailing:client_delete' client.pk %}" class="btn btn-sm btn-danger">Удалить</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <p>Клиентов пока нет. <a href="{% url 'mailing:client_create' %}">Добавьте первого клиента!</a></p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
